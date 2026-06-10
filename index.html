@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ডিজিটাল সেবা কেন্দ্র</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, get, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  const firebaseConfig = { databaseURL: "https://digital-seba-kendra-default-rtdb.firebaseio.com" };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  window._firebase = { db, ref, set, get, push, onValue, remove };
+  window._firebaseReady = true;
+  window.dispatchEvent(new Event('firebaseReady'));
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',sans-serif;background:#f0ede6;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#aac8b2;border-radius:3px}
+input:focus{border-color:#1a4d2e!important;outline:none;box-shadow:0 0 0 3px rgba(26,77,46,0.12)}
+.svc-btn:hover{background:#1a4d2e!important;color:#fff!important;transform:translateY(-2px);box-shadow:0 6px 18px rgba(26,77,46,0.25)!important}
+.nav-tab:hover{background:#e8f5ec!important;color:#1a4d2e!important}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px!important}
+.pass-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#888;padding:0}
+.card-hover:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(26,77,46,0.13)!important}
+.quran-card{background:linear-gradient(135deg,#fdf8f0 0%,#f5e6c8 100%);border-radius:16px;padding:22px;color:#3d2b0e;position:relative;overflow:hidden;border:1.5px solid #e8d5a0;box-shadow:0 4px 18px rgba(180,140,60,0.13)}
+.quran-card::before{content:'';position:absolute;top:-25px;right:-25px;width:90px;height:90px;border-radius:50%;background:rgba(180,140,60,0.10)}
+.hadith-card{background:linear-gradient(135deg,#f7f7f5 0%,#e8e6e0 100%);border-radius:16px;padding:22px;color:#2a2a2a;position:relative;overflow:hidden;border:1.5px solid #ccc;box-shadow:0 4px 18px rgba(0,0,0,0.08)}
+.hadith-card::before{content:'';position:absolute;top:-25px;right:-25px;width:90px;height:90px;border-radius:50%;background:rgba(0,0,0,0.05)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;backdrop-filter:blur(4px)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.3s ease forwards}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.clock-dot{animation:pulse 1s infinite}
+.feature-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,77,46,0.12)!important}
+.feature-card{transition:all .2s ease}
+.cal-day:hover{background:#1a4d2e!important;color:#fff!important;border-radius:50%}
+.cal-day-today{background:#1a4d2e;color:#fff;border-radius:50%;font-weight:700}
+.cal-day-has-tx{position:relative}
+.cal-day-has-tx::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#f0c040}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;font-size:18px;color:#666">লোড হচ্ছে... ⏳</div></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+const FIREBASE_URL = "https://digital-seba-kendra-default-rtdb.firebaseio.com";
+
+async function fbGet(p){const r=await fetch(`${FIREBASE_URL}/${p}.json`);return r.json();}
+async function fbSet(p,d){await fetch(`${FIREBASE_URL}/${p}.json`,{method:'PUT',body:JSON.stringify(d)});}
+async function fbPush(p,d){const r=await fetch(`${FIREBASE_URL}/${p}.json`,{method:'POST',body:JSON.stringify(d)});return r.json();}
+
+const C={g:"#1a4d2e",gl:"#2d7a4f",gbg:"#e8f5ec",gd:"#0d2e1a",gold:"#b5762c",goldf:"#f0c040",bg:"#f0ede6",w:"#fff",b:"#dde8e0",t:"#1a2e20",m:"#6b7d6e"};
+
+const DEFAULT_SERVICES=[
+  {id:1,name:"নতুন জন্ম নিবন্ধন আবেদন",price:150},
+  {id:2,name:"জন্ম নিবন্ধন সংশোধন আবেদন",price:150},
+  {id:3,name:"জন্মনিবন্ধন বাংলা থেকে ইংরেজি/ডিজিটাল",price:150},
+  {id:4,name:"মৃত্যু সনদ আবেদন",price:150},
+  {id:5,name:"মৃত্যু সনদ সংশোধন আবেদন",price:150},
+  {id:6,name:"নতুন ভোটার আইডি কার্ড আবেদন",price:150},
+  {id:7,name:"ভোটার আইডি কার্ড সংশোধন আবেদন",price:200},
+  {id:8,name:"অনলাইন জিডি আবেদন",price:250},
+  {id:9,name:"টিন সার্টিফিকেট তৈরি",price:150},
+  {id:10,name:"জিরো রিটার্ন",price:200},
+  {id:11,name:"ই-চালান ভ্যাট ও আয়কর",price:20},
+  {id:12,name:"প্রত্যয়নপত্র",price:30},
+  {id:13,name:"দরখাস্ত",price:60},
+  {id:14,name:"পাসপোর্ট ও স্ট্যাম্প সাইজ ফটো (৪ পিস)",price:40},
+];
+
+const QURAN=[
+  {ar:"وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا",bn:"আল্লাহ ব্যবসাকে হালাল করেছেন এবং সুদকে হারাম করেছেন।",ref:"সূরা বাকারা ২:২৭৫"},
+  {ar:"يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنتُم بِدَيْنٍ إِلَىٰ أَجَلٍ مُّسَمًّى فَاكْتُبُوهُ",bn:"হে ঈমানদারগণ! নির্দিষ্ট সময়ের জন্য ঋণের লেনদেন করলে তা লিখে রাখো।",ref:"সূরা বাকারা ২:২৮২"},
+  {ar:"فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الْأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ",bn:"নামাজ শেষ হলে জমিনে ছড়িয়ে পড়ো এবং আল্লাহর অনুগ্রহ (রিযিক) তালাশ করো।",ref:"সূরা জুমুআ ৬২:১০"},
+  {ar:"وَيْلٌ لِّلْمُطَفِّفِينَ الَّذِينَ إِذَا اكْتَالُوا عَلَى النَّاسِ يَسْتَوْفُونَ",bn:"ধ্বংস তাদের জন্য যারা মাপে কম দেয় — অন্যদের কাছ থেকে পূর্ণ নেয়, কিন্তু দেওয়ার সময় কম দেয়।",ref:"সূরা আল-মুতাফফিফিন ৮৩:১-২"},
+  {ar:"لَا تَأْكُلُوا أَمْوَالَكُم بَيْنَكُم بِالْبَاطِلِ إِلَّا أَن تَكُونَ تِجَارَةً عَن تَرَاضٍ",bn:"তোমরা একে অপরের সম্পদ অন্যায়ভাবে গ্রাস করো না, তবে পারস্পরিক সম্মতিতে ব্যবসা হলে ভিন্ন।",ref:"সূরা নিসা ৪:২৯"},
+];
+const HADITH=[
+  {t:"সত্যবাদী ও আমানতদার ব্যবসায়ী কিয়ামতের দিন নবী, সিদ্দীক ও শহীদদের সাথে থাকবে।",s:"তিরমিযী ১২০৯"},
+  {t:"যে ব্যক্তি কোনো কাজ করে, আল্লাহ পছন্দ করেন যে সে তা সুচারুভাবে সম্পন্ন করুক।",s:"বায়হাকী"},
+  {t:"হালাল রিযিক অন্বেষণ করা প্রতিটি মুসলমানের উপর ফরজ।",s:"তাবারানী"},
+  {t:"যে ব্যক্তি পণ্যের দোষ লুকিয়ে বিক্রয় করে, সে আমাদের দলভুক্ত নয়।",s:"ইবনে মাজাহ"},
+  {t:"দুই পক্ষ যতক্ষণ আলাদা না হয়, ততক্ষণ তাদের ক্রয়-বিক্রয়ে মন পরিবর্তনের অধিকার আছে।",s:"বুখারী ও মুসলিম"},
+  {t:"মানুষের সাথে লেনদেনে যে ব্যক্তি তাদের ক্ষতি করে না, সে উত্তম মুসলমান।",s:"আহমাদ"},
+];
+
+function getTodayKey(){const d=new Date();const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),dy=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+dy;}
+function getMonthKey(d){return d.slice(0,7);}
+function getYearKey(d){return d.slice(0,4);}
+function getWeekKey(d){const dt=new Date(d+"T00:00:00");dt.setDate(dt.getDate()-dt.getDay());const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,"0"),dy=String(dt.getDate()).padStart(2,"0");return y+"-"+m+"-"+dy;}
+function formatDate(d){return new Date(d).toLocaleDateString("bn-BD",{year:"numeric",month:"long",day:"numeric"});}
+function bn(n){return Number(n).toLocaleString("bn-BD");}
+function safeKey(s){return s.trim().replace(/[.#$\[\]@]/g,'_');}
+
+function PassInput({placeholder,value,onChange,required,autoComplete}){
+  const [show,setShow]=useState(false);
+  return(
+    <div className="pass-wrap">
+      <input type={show?"text":"password"} placeholder={placeholder} value={value} onChange={onChange} required={required} autoComplete={autoComplete}
+        style={{width:"100%",padding:"11px 44px 11px 14px",border:`1.5px solid ${C.b}`,borderRadius:10,fontSize:14,fontFamily:"inherit",background:"#fafcfa"}}/>
+      <button type="button" className="pass-eye" onClick={()=>setShow(s=>!s)}>{show?"🙈":"👁️"}</button>
+    </div>
+  );
+}
+
+// লাইভ ঘড়ি
+function LiveClock(){
+  const [now,setNow]=useState(new Date());
+  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t);},[]);
+  const pad=n=>String(n).padStart(2,'0');
+  const h=pad(now.getHours()),m=pad(now.getMinutes()),s=pad(now.getSeconds());
+  const days=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+  const months=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  return(
+    <div style={{background:`linear-gradient(135deg,${C.g},${C.gl})`,borderRadius:16,padding:"18px 20px",color:"#fff",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+      <div>
+        <div style={{fontSize:11,opacity:0.7,marginBottom:4}}>{days[now.getDay()]}, {now.getDate()} {months[now.getMonth()]} {now.getFullYear()}</div>
+        <div style={{fontSize:32,fontWeight:700,letterSpacing:2,fontVariantNumeric:"tabular-nums"}}>
+          {h}<span className="clock-dot">:</span>{m}<span style={{fontSize:20,opacity:0.8}}>:{s}</span>
+        </div>
+      </div>
+      <div style={{textAlign:"right"}}>
+        <div style={{fontSize:11,opacity:0.7,marginBottom:4}}>আজকের তারিখ</div>
+        <div style={{fontSize:14,fontWeight:600}}>{now.toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})}</div>
+      </div>
+    </div>
+  );
+}
+
+// ক্যালেন্ডার
+function MiniCalendar({transactions}){
+  const [cur,setCur]=useState(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()};});
+  const today=new Date();
+  const months=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const days=["রবি","সোম","মঙ্গ","বুধ","বৃহ","শুক্র","শনি"];
+  const firstDay=new Date(cur.y,cur.m,1).getDay();
+  const daysInMonth=new Date(cur.y,cur.m+1,0).getDate();
+  // যে তারিখগুলোতে লেনদেন আছে
+  const txDates=new Set(transactions.filter(tx=>{
+    const d=new Date(tx.date);
+    return d.getFullYear()===cur.y&&d.getMonth()===cur.m;
+  }).map(tx=>new Date(tx.date).getDate()));
+
+  const cells=[];
+  for(let i=0;i<firstDay;i++)cells.push(null);
+  for(let d=1;d<=daysInMonth;d++)cells.push(d);
+
+  const prev=()=>setCur(c=>c.m===0?{y:c.y-1,m:11}:{y:c.y,m:c.m-1});
+  const next=()=>setCur(c=>c.m===11?{y:c.y+1,m:0}:{y:c.y,m:c.m+1});
+
+  return(
+    <div style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:16,padding:"16px",overflow:"hidden"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+        <button onClick={prev} style={{background:"none",border:`1px solid ${C.b}`,borderRadius:7,width:28,height:28,cursor:"pointer",fontSize:13,color:C.g}}>‹</button>
+        <span style={{fontWeight:700,fontSize:14,color:C.g}}>{months[cur.m]} {cur.y}</span>
+        <button onClick={next} style={{background:"none",border:`1px solid ${C.b}`,borderRadius:7,width:28,height:28,cursor:"pointer",fontSize:13,color:C.g}}>›</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:2,marginBottom:6}}>
+        {days.map(d=><div key={d} style={{textAlign:"center",fontSize:10,fontWeight:600,color:C.m,padding:"3px 0"}}>{d}</div>)}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:2}}>
+        {cells.map((d,i)=>{
+          if(!d)return<div key={i}/>;
+          const isToday=d===today.getDate()&&cur.m===today.getMonth()&&cur.y===today.getFullYear();
+          const hasTx=txDates.has(d);
+          return(
+            <div key={i} className={`cal-day${hasTx?" cal-day-has-tx":""}`}
+              style={{textAlign:"center",fontSize:12,padding:"5px 2px",cursor:"default",fontWeight:isToday?700:400,background:isToday?C.g:"transparent",color:isToday?"#fff":C.t,borderRadius:isToday?"50%":"4px",position:"relative"}}>
+              {d}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{marginTop:10,display:"flex",gap:12,fontSize:11,color:C.m}}>
+        <span><span style={{display:"inline-block",width:8,height:8,borderRadius:"50%",background:C.g,marginRight:4}}/>আজ</span>
+        <span><span style={{display:"inline-block",width:8,height:8,borderRadius:"50%",background:C.goldf,marginRight:4}}/>লেনদেন আছে</span>
+      </div>
+    </div>
+  );
+}
+
+// ইসলামিক কার্ড - একটি কার্ডে কোরআন ও হাদিস
+function IslamicSection(){
+  const [qi,setQi]=useState(0);
+  const [hi,setHi]=useState(0);
+  const [activeTab,setActiveTab]=useState("quran");
+  useEffect(()=>{const t=setInterval(()=>setQi(i=>(i+1)%QURAN.length),8000);return()=>clearInterval(t);},[]);
+  useEffect(()=>{const t=setInterval(()=>setHi(i=>(i+1)%HADITH.length),9500);return()=>clearInterval(t);},[]);
+  const q=QURAN[qi],h=HADITH[hi];
+  return(
+    <div style={{marginTop:26}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+        <span style={{fontSize:18}}>☪️</span>
+        <h3 style={{fontSize:15,fontWeight:700,color:C.g,margin:0}}>ব্যবসা ও হিসাব সম্পর্কিত ইসলামিক দিকনির্দেশনা</h3>
+      </div>
+      <div style={{background:"linear-gradient(135deg,#fdf8f0 0%,#f5e6c8 100%)",borderRadius:16,border:"1.5px solid #e8d5a0",boxShadow:"0 4px 18px rgba(180,140,60,0.13)",overflow:"hidden"}}>
+        {/* ট্যাব বাটন */}
+        <div style={{display:"flex",borderBottom:"1.5px solid #e8d5a0"}}>
+          <button onClick={()=>setActiveTab("quran")} style={{flex:1,padding:"11px 0",border:"none",background:activeTab==="quran"?"rgba(180,140,60,0.15)":"transparent",color:activeTab==="quran"?"#7a5a10":"#9a7a30",fontWeight:700,fontSize:13,cursor:"pointer",fontFamily:"inherit",borderBottom:activeTab==="quran"?"2.5px solid #b5762c":"2.5px solid transparent"}}>📖 কোরআনের আয়াত</button>
+          <button onClick={()=>setActiveTab("hadith")} style={{flex:1,padding:"11px 0",border:"none",background:activeTab==="hadith"?"rgba(0,0,0,0.06)":"transparent",color:activeTab==="hadith"?"#333":"#777",fontWeight:700,fontSize:13,cursor:"pointer",fontFamily:"inherit",borderBottom:activeTab==="hadith"?"2.5px solid #555":"2.5px solid transparent"}}>📚 হাদিস শরীফ</button>
+        </div>
+        {/* কোরআন */}
+        {activeTab==="quran"&&(
+          <div className="fade-in" style={{padding:"18px 20px",color:"#3d2b0e"}}>
+            <p style={{fontSize:15,lineHeight:2,fontFamily:"serif",direction:"rtl",textAlign:"right",marginBottom:10,color:"#2a1a00"}}>{q.ar}</p>
+            <p style={{fontSize:13,lineHeight:1.7,color:"#4a3a10",marginBottom:8}}>{q.bn}</p>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <p style={{fontSize:11,color:"#9a7a30",fontWeight:600,margin:0}}>{q.ref}</p>
+              <div style={{display:"flex",gap:4}}>{QURAN.map((_,i)=><div key={i} onClick={()=>setQi(i)} style={{width:6,height:6,borderRadius:"50%",background:i===qi?"#b5762c":"rgba(180,140,60,0.3)",cursor:"pointer"}}/>)}</div>
+            </div>
+          </div>
+        )}
+        {/* হাদিস */}
+        {activeTab==="hadith"&&(
+          <div className="fade-in" style={{padding:"18px 20px",color:"#2a2a2a"}}>
+            <p style={{fontSize:13,lineHeight:1.8,color:"#222",marginBottom:8,fontStyle:"italic"}}>"{h.t}"</p>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <p style={{fontSize:11,color:"#777",fontWeight:600,margin:0}}>— {h.s}</p>
+              <div style={{display:"flex",gap:4}}>{HADITH.map((_,i)=><div key={i} onClick={()=>setHi(i)} style={{width:6,height:6,borderRadius:"50%",background:i===hi?"#555":"rgba(0,0,0,0.2)",cursor:"pointer"}}/>)}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// সেবার ফিচার সেকশন (পাবলিক পেজে) - লিস্ট আকারে
+function FeaturesSection(){
+  const feats=[
+    {icon:"🧾",title:"ইনভয়েস প্রিন্ট",desc:"এক ক্লিকে PDF বা প্রিন্ট"},
+    {icon:"📅",title:"দৈনিক হিসাব",desc:"প্রতিদিনের আয়ের হিসাব"},
+    {icon:"📆",title:"সাপ্তাহিক হিসাব",desc:"সাপ্তাহিক আয়ের বিবরণ"},
+    {icon:"🗓️",title:"মাসিক হিসাব",desc:"মাসিক আয় ও সেবার হিসাব"},
+    {icon:"📊",title:"বার্ষিক হিসাব",desc:"বার্ষিক পরিসংখ্যান"},
+    {icon:"💸",title:"খরচের হিসাব",desc:"দৈনিক/মাসিক খরচ ট্র্যাক"},
+    {icon:"🛒",title:"কাস্টম সেবা",desc:"নিজের মতো সেবা সাজান"},
+    {icon:"☁️",title:"ক্লাউড সংরক্ষণ",desc:"Firebase-এ নিরাপদ ডেটা"},
+    {icon:"🔒",title:"নিরাপদ লগইন",desc:"শুধু আপনিই দেখতে পারবেন"},
+    {icon:"📱",title:"মোবাইল ফ্রেন্ডলি",desc:"যেকোনো ডিভাইসে কাজ করে"},
+    {icon:"💰",title:"বিনামূল্যে",desc:"কোনো মাসিক ফি নেই"},
+    {icon:"🆕",title:"নতুন ফিচার আসছে",desc:"SMS রিপোর্ট, চার্ট ও আরো"},
+  ];
+  return(
+    <div style={{marginTop:28}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+        <span style={{fontSize:18}}>✨</span>
+        <h3 style={{fontSize:16,fontWeight:700,color:C.g,margin:0}}>আপনি যা যা সুবিধা পাচ্ছেন</h3>
+      </div>
+      <p style={{fontSize:13,color:C.m,marginBottom:14}}>মোট <strong style={{color:C.g}}>{feats.length} ধরনের সুবিধা</strong> — সম্পূর্ণ বিনামূল্যে</p>
+      <div style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:14,padding:"14px 18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+        <ul style={{listStyle:"none",padding:0,margin:0,display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:"6px 18px"}}>
+          {feats.map((f,i)=>(
+            <li key={i} style={{display:"flex",alignItems:"center",gap:7,padding:"5px 0",borderBottom:`1px solid ${C.b}`,fontSize:12,color:C.t}}>
+              <span style={{fontSize:15,minWidth:20}}>{f.icon}</span>
+              <span><strong style={{color:C.g,fontSize:12}}>{f.title}</strong> — <span style={{color:C.m}}>{f.desc}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+
+function ManageTab({services,setServices,showToast,bs}){
+  const [nn,setNn]=useState("");
+  const [np,setNp]=useState("");
+  const i2={padding:"9px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit",background:"#fafcfa"};
+  function addNew(){if(!nn.trim()){showToast("❌ সেবার নাম লিখুন");return;}const s={id:Date.now(),name:nn.trim(),price:parseFloat(np)||0};setServices(p=>[...p,s]);setNn("");setNp("");showToast(`✅ "${s.name}" যোগ হয়েছে`);}
+  function del(i,name){if(!window.confirm(`"${name}" মুছবেন?`))return;setServices(s=>s.filter((_,j)=>j!==i));showToast(`🗑️ "${name}" মুছে ফেলা হয়েছে`);}
+  return(
+    <div>
+      <h2 style={{margin:"0 0 6px",fontSize:20,fontWeight:700,color:C.g}}>⚙️ সেবা সম্পাদনা</h2>
+      <p style={{color:C.m,fontSize:13,margin:"0 0 18px"}}>সেবার নাম বা মূল্য পরিবর্তন করুন, নতুন সেবা যোগ বা মুছুন।</p>
+      <div style={{background:C.gbg,border:`2px dashed ${C.g}`,borderRadius:14,padding:"16px",marginBottom:18}}>
+        <div style={{fontWeight:700,fontSize:13,color:C.g,marginBottom:10}}>➕ নতুন সেবা তৈরি করুন</div>
+        <div style={{display:"flex",gap:9,flexWrap:"wrap",alignItems:"center"}}>
+          <input type="text" placeholder="সেবার নাম..." value={nn} onChange={e=>setNn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addNew()} style={{...i2,flex:2,minWidth:170}}/>
+          <div style={{display:"flex",alignItems:"center",gap:4}}><span style={{fontWeight:700,color:C.g}}>৳</span><input type="number" placeholder="মূল্য" value={np} onChange={e=>setNp(e.target.value)} style={{...i2,width:95}}/></div>
+          <button onClick={addNew} style={{...bs(true),padding:"9px 18px",whiteSpace:"nowrap"}}>✅ যোগ</button>
+        </div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:7,marginBottom:18}}>
+        {services.map((svc,i)=>(
+          <div key={svc.id} style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:11,padding:"10px 13px",display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{fontSize:12,color:C.m,minWidth:20}}>{i+1}.</span>
+            <input value={svc.name} onChange={e=>setServices(s=>s.map((x,j)=>j===i?{...x,name:e.target.value}:x))} style={{...i2,flex:2,minWidth:140}}/>
+            <div style={{display:"flex",alignItems:"center",gap:4}}><span style={{fontWeight:700,color:C.g}}>৳</span><input type="number" value={svc.price} onChange={e=>setServices(s=>s.map((x,j)=>j===i?{...x,price:parseFloat(e.target.value)||0}:x))} style={{...i2,width:80}}/></div>
+            <button onClick={()=>del(i,svc.name)} style={{background:"#fff5f5",border:"1.5px solid #e74c3c",color:"#e74c3c",borderRadius:8,padding:"6px 10px",cursor:"pointer",fontSize:13}}>🗑️</button>
+          </div>
+        ))}
+      </div>
+      <div style={{display:"flex",gap:9,flexWrap:"wrap"}}>
+        <button onClick={()=>{if(window.confirm("সব সেবা ডিফল্টে ফিরিয়ে আনবেন?"))setServices(DEFAULT_SERVICES);showToast("ডিফল্টে ফিরে এসেছে");}} style={bs(false)}>🔄 ডিফল্টে ফিরুন</button>
+        <button onClick={()=>showToast("পরিবর্তন সংরক্ষিত ✅")} style={bs(true)}>💾 সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem("dsUser"));}catch{return null;}});
+  const [services,setServices]=useState(DEFAULT_SERVICES);
+  const [transactions,setTransactions]=useState([]);
+  const [loading,setLoading]=useState(false);
+  const [tab,setTab]=useState("dashboard");
+  const [lf,setLf]=useState({contact:"",pass:"",confirm:""});
+  const [lmode,setLmode]=useState("login");
+  const [lerr,setLerr]=useState("");
+  const [editSvc,setEditSvc]=useState(null);
+  const [eQty,setEQty]=useState(1);
+  const [ePrice,setEPrice]=useState("");
+  const [eName,setEName]=useState("");
+  const [toast,setToast]=useState("");
+  const [rPeriod,setRPeriod]=useState("day");
+  const [rDate,setRDate]=useState(getTodayKey());
+  const [showAuthModal,setShowAuthModal]=useState(false);
+  const [authInitMode,setAuthInitMode]=useState("login");
+  const [expenses,setExpenses]=useState([]);
+  const [expForm,setExpForm]=useState({amount:"",desc:"",category:"",date:getTodayKey()});
+  const [expPeriod,setExpPeriod]=useState("day");
+  const [expDate,setExpDate]=useState(getTodayKey());
+  const [dataLoaded,setDataLoaded]=useState(false);
+
+  useEffect(()=>{
+    if(!user)return;
+    setDataLoaded(false);
+    const uid=safeKey(user.contact);setLoading(true);
+    Promise.all([fbGet(`users/${uid}/services`),fbGet(`users/${uid}/transactions`),fbGet(`users/${uid}/expenses`)]).then(([svcs,txs,exs])=>{
+      if(svcs&&Array.isArray(svcs))setServices(svcs);
+      else if(svcs&&typeof svcs==='object'&&!Array.isArray(svcs))setServices(Object.values(svcs));
+      if(txs&&typeof txs==='object'){const arr=Object.entries(txs).map(([k,v])=>({...v,fbKey:k}));setTransactions(arr.sort((a,b)=>a.id-b.id));}
+      else setTransactions([]);
+      if(exs&&typeof exs==='object'){const arr=Object.entries(exs).map(([k,v])=>({...v,fbKey:k}));setExpenses(arr.sort((a,b)=>a.id-b.id));}
+      else setExpenses([]);
+      setLoading(false);
+      setDataLoaded(true);
+    }).catch(()=>{setLoading(false);setDataLoaded(true);});
+  },[user]);
+
+  // services শুধু তখনই Firebase-এ save করবে যখন data আগে লোড হয়ে গেছে
+  useEffect(()=>{if(!user||!dataLoaded)return;fbSet(`users/${safeKey(user.contact)}/services`,services);},[services,dataLoaded]);
+  // expenses Firebase-এ save — localStorage নয়
+
+  async function addExpense(){
+    if(!expForm.amount||!expForm.desc){showToast("❌ পরিমাণ ও বিবরণ লিখুন");return;}
+    const ex={id:Date.now(),date:expForm.date||getTodayKey(),amount:parseFloat(expForm.amount)||0,desc:expForm.desc,category:expForm.category||"সাধারণ"};
+    const result=await fbPush(`users/${safeKey(user.contact)}/expenses`,ex);
+    setExpenses(p=>[...p,{...ex,fbKey:result.name}]);
+    setExpForm({amount:"",desc:"",category:"",date:getTodayKey()});
+    showToast(`✅ খরচ যোগ হয়েছে: ৳${ex.amount}`);
+  }
+  async function deleteExpense(id){
+    if(!window.confirm("এই খরচ মুছবেন?"))return;
+    const ex=expenses.find(e=>e.id===id);
+    if(ex&&ex.fbKey) await fetch(`${FIREBASE_URL}/users/${safeKey(user.contact)}/expenses/${ex.fbKey}.json`,{method:'DELETE'});
+    setExpenses(p=>p.filter(e=>e.id!==id));
+  }
+  function getExpFiltered(period,key){return expenses.filter(e=>{if(period==="day")return e.date===key;if(period==="week")return getWeekKey(e.date)===key;if(period==="month")return getMonthKey(e.date)===key;if(period==="year")return getYearKey(e.date)===key;return false;});}
+  const expKey=expPeriod==="day"?expDate:expPeriod==="week"?getWeekKey(expDate):expPeriod==="month"?getMonthKey(expDate):getYearKey(expDate);
+  const filteredExp=getExpFiltered(expPeriod,expKey);
+  const expTotal=filteredExp.reduce((s,e)=>s+e.amount,0);
+
+  function showToast(msg){setToast(msg);setTimeout(()=>setToast(""),2600);}
+
+  function openAuth(mode){setAuthInitMode(mode);setLmode(mode);setLerr("");setShowAuthModal(true);}
+
+  async function handleAuth(e){
+    if(e&&e.preventDefault)e.preventDefault();
+    setLerr("");setLoading(true);
+    const uid=safeKey(lf.contact);
+    try{
+      if(lmode==="register"){
+        if(lf.pass!==lf.confirm){setLerr("পাসওয়ার্ড দুটো মিলছে না।");setLoading(false);return;}
+        if(lf.pass.length<6){setLerr("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।");setLoading(false);return;}
+        const ex=await fbGet(`users/${uid}/profile`);
+        if(ex){setLerr("এই ইমেইল/নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে।");setLoading(false);return;}
+        await fbSet(`users/${uid}/profile`,{contact:lf.contact,pass:lf.pass,createdAt:Date.now()});
+        const nu={contact:lf.contact};localStorage.setItem("dsUser",JSON.stringify(nu));setUser(nu);setShowAuthModal(false);
+      }else{
+        const p=await fbGet(`users/${uid}/profile`);
+        if(!p||p.pass!==lf.pass){setLerr("ইমেইল/নম্বর বা পাসওয়ার্ড ভুল।");setLoading(false);return;}
+        const lu={contact:lf.contact};localStorage.setItem("dsUser",JSON.stringify(lu));setUser(lu);setShowAuthModal(false);
+      }
+    }catch{setLerr("সংযোগ সমস্যা। আবার চেষ্টা করুন।");setLoading(false);}
+  }
+
+  function handleLogout(){localStorage.removeItem("dsUser");setUser(null);setTransactions([]);setServices(DEFAULT_SERVICES);setExpenses([]);}
+
+  function openAdd(svc){if(!user){openAuth("login");return;}setEditSvc(svc);setEQty(1);setEPrice(String(svc.price));setEName(svc.name);}
+
+  async function confirmAdd(){
+    const qty=parseInt(eQty)||1,price=parseFloat(ePrice)||0;
+    const tx={id:Date.now(),date:getTodayKey(),serviceId:editSvc.id,serviceName:eName,qty,price,total:qty*price};
+    const res=await fbPush(`users/${safeKey(user.contact)}/transactions`,tx);
+    setTransactions(p=>[...p,{...tx,fbKey:res.name}]);
+    setEditSvc(null);showToast(`✅ "${eName}" যোগ হয়েছে`);
+  }
+
+  function getFiltered(period,key){return transactions.filter(tx=>{if(period==="day")return tx.date===key;if(period==="week")return getWeekKey(tx.date)===key;if(period==="month")return getMonthKey(tx.date)===key;if(period==="year")return getYearKey(tx.date)===key;return false;});}
+  function groupTx(txs){const m={};txs.forEach(tx=>{if(!m[tx.serviceName])m[tx.serviceName]={name:tx.serviceName,qty:0,total:0,price:tx.price};m[tx.serviceName].qty+=tx.qty;m[tx.serviceName].total+=tx.total;});return Object.values(m);}
+
+  function printInvoice(period,key){
+    const txs=getFiltered(period,key),gr=groupTx(txs),total=gr.reduce((s,r)=>s+r.total,0);
+    const pl={day:"দৈনিক",week:"সাপ্তাহিক",month:"মাসিক",year:"বার্ষিক"}[period];
+    const dl=period==="day"?formatDate(key):period==="week"?`সপ্তাহ: ${formatDate(key)} থেকে`:period==="month"?key.replace("-"," - "):key+" সাল";
+    const w=window.open("","_blank");
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${pl} ইনভয়েস</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:'Hind Siliguri',sans-serif;padding:28px;color:#1a2e20}
+.hdr{text-align:center;border-bottom:3px solid #1a4d2e;padding-bottom:14px;margin-bottom:18px}
+.hdr h1{font-size:24px;margin:0 0 4px;color:#1a4d2e}.hdr p{font-size:13px;color:#555;margin:2px 0}
+.badge{display:inline-block;background:#1a4d2e;color:#fff;padding:3px 14px;border-radius:20px;font-size:12px;margin-top:6px}
+table{width:100%;border-collapse:collapse}th{background:#1a4d2e;color:#fff;padding:10px 12px;text-align:left;font-size:13px}
+td{padding:9px 12px;border-bottom:1px solid #e0ede6;font-size:13px}tr:nth-child(even) td{background:#f5fbf7}
+.tot td{font-weight:700;background:#e8f5ec;border-top:2px solid #1a4d2e;font-size:15px}
+.ftr{margin-top:22px;text-align:center;font-size:11px;color:#999;border-top:1px solid #ddd;padding-top:10px}</style>
+</head><body>
+<div class="hdr"><h1>🏪 ডিজিটাল সেবা কেন্দ্র</h1><p>সকল সরকারি ও ডিজিটাল সেবা এক জায়গায়</p>
+<span class="badge">${pl} ইনভয়েস — ${dl}</span></div>
+<table><thead><tr><th>#</th><th>সেবার নাম</th><th>সংখ্যা</th><th>একক মূল্য</th><th>মোট</th></tr></thead>
+<tbody>${gr.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.qty}</td><td>৳${r.price}</td><td>৳${r.total}</td></tr>`).join("")}
+<tr class="tot"><td colspan="4">মোট আয়</td><td>৳${total}</td></tr></tbody></table>
+<div class="ftr">মুদ্রণ: ${new Date().toLocaleString("bn-BD")} | ধন্যবাদ সেবা গ্রহণ করার জন্য</div>
+<script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+  function printExpenseInvoice(period,key){
+    const exs=getExpFiltered(period,key);
+    const total=exs.reduce((s,e)=>s+e.amount,0);
+    const pl={day:"দৈনিক",week:"সাপ্তাহিক",month:"মাসিক",year:"বার্ষিক"}[period];
+    const dl=period==="day"?formatDate(key):period==="week"?`সপ্তাহ: ${formatDate(key)} থেকে`:period==="month"?key.replace("-"," - "):key+" সাল";
+    const w=window.open("","_blank");
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${pl} খরচের ইনভয়েস</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:'Hind Siliguri',sans-serif;padding:28px;color:#2a1010}
+.hdr{text-align:center;border-bottom:3px solid #c0392b;padding-bottom:14px;margin-bottom:18px}
+.hdr h1{font-size:24px;margin:0 0 4px;color:#c0392b}.hdr p{font-size:13px;color:#555;margin:2px 0}
+.badge{display:inline-block;background:#c0392b;color:#fff;padding:3px 14px;border-radius:20px;font-size:12px;margin-top:6px}
+table{width:100%;border-collapse:collapse}th{background:#c0392b;color:#fff;padding:10px 12px;text-align:left;font-size:13px}
+td{padding:9px 12px;border-bottom:1px solid #f0d0d0;font-size:13px}tr:nth-child(even) td{background:#fff5f5}
+.tot td{font-weight:700;background:#fce;border-top:2px solid #c0392b;font-size:15px}
+.ftr{margin-top:22px;text-align:center;font-size:11px;color:#999;border-top:1px solid #ddd;padding-top:10px}</style>
+</head><body>
+<div class="hdr"><h1>🏪 ডিজিটাল সেবা কেন্দ্র</h1><p>খরচের হিসাব</p>
+<span class="badge">${pl} খরচ ইনভয়েস — ${dl}</span></div>
+<table><thead><tr><th>#</th><th>তারিখ</th><th>কী খরচ হয়েছে</th><th>ক্যাটাগরি</th><th>পরিমাণ</th></tr></thead>
+<tbody>${exs.map((e,i)=>`<tr><td>${i+1}</td><td>${e.date}</td><td>${e.desc}</td><td>${e.category||"সাধারণ"}</td><td>৳${e.amount}</td></tr>`).join("")}
+<tr class="tot"><td colspan="4">মোট খরচ</td><td>৳${total}</td></tr></tbody></table>
+<div class="ftr">মুদ্রণ: ${new Date().toLocaleString("bn-BD")} | ডিজিটাল সেবা কেন্দ্র</div>
+<script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+  const rKey=rPeriod==="day"?rDate:rPeriod==="week"?getWeekKey(rDate):rPeriod==="month"?getMonthKey(rDate):getYearKey(rDate);  const rTxs=getFiltered(rPeriod,rKey),rGr=groupTx(rTxs),rTotal=rGr.reduce((s,r)=>s+r.total,0);
+  const todayTxs=getFiltered("day",getTodayKey()),todayTotal=todayTxs.reduce((s,t)=>s+t.total,0);
+  const monthTotal=getFiltered("month",getMonthKey(getTodayKey())).reduce((s,t)=>s+t.total,0);
+  const yearTotal=getFiltered("year",getYearKey(getTodayKey())).reduce((s,t)=>s+t.total,0);
+  const navItems=[{key:"dashboard",label:"ড্যাশবোর্ড",icon:"📊"},{key:"services",label:"সেবা যোগ",icon:"➕"},{key:"report",label:"হিসাব ও রিপোর্ট",icon:"📋"},{key:"manage",label:"সেবা সম্পাদনা",icon:"⚙️"}];
+  const bs=(a)=>({padding:"10px 20px",border:`2px solid ${a?C.g:C.b}`,borderRadius:9,background:a?C.g:C.w,color:a?"#fff":C.t,fontWeight:600,cursor:"pointer",fontSize:14,fontFamily:"inherit",transition:"all .2s"});
+  const inp={width:"100%",padding:"11px 14px",border:`1.5px solid ${C.b}`,borderRadius:10,fontSize:14,fontFamily:"inherit",background:"#fafcfa"};
+  const TH=({c})=><th style={{padding:"11px 14px",color:"#fff",textAlign:"left",fontSize:13,fontWeight:600,background:C.g}}>{c}</th>;
+  const TD=({c,i,bold})=><td style={{padding:"10px 14px",fontSize:13,background:i%2===0?C.w:"#f5fbf7",fontWeight:bold?700:400}}>{c}</td>;
+
+  // লগইন মডাল দেখানোর সময় (পূর্ণ পেজ লগইন ভিউ)
+  if(showAuthModal&&!user) return(
+    <div style={{minHeight:"100vh",background:C.bg}}>
+      {/* হেডার */}
+      <div style={{background:C.g,padding:"0 20px",display:"flex",alignItems:"center",justifyContent:"space-between",height:58,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 14px rgba(0,0,0,0.18)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{fontSize:22}}>🏪</span>
+          <div>
+            <div style={{color:"#fff",fontWeight:700,fontSize:16,lineHeight:1.2}}>ডিজিটাল সেবা কেন্দ্র</div>
+            <div style={{color:"rgba(255,255,255,0.55)",fontSize:10}}>সকল সরকারি ও ডিজিটাল সেবা</div>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:8}}>
+          <button onClick={()=>openAuth("login")} style={{padding:"7px 16px",border:"1.5px solid rgba(255,255,255,0.45)",borderRadius:8,background:"transparent",color:"#fff",fontWeight:600,cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>লগইন</button>
+          <button onClick={()=>openAuth("register")} style={{padding:"7px 16px",border:"none",borderRadius:8,background:C.goldf,color:C.gd,fontWeight:700,cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>নিবন্ধন</button>
+        </div>
+      </div>
+      {/* ড্যাশবোর্ড নেভবার */}
+      <div style={{background:C.w,borderBottom:`2px solid ${C.b}`,display:"flex",padding:"0 12px",overflowX:"auto",boxShadow:"0 1px 6px rgba(0,0,0,0.05)"}}>
+        {[{key:"dashboard",label:"ড্যাশবোর্ড",icon:"📊"},{key:"services",label:"সেবা যোগ",icon:"➕"},{key:"report",label:"রিপোর্ট",icon:"📋"},{key:"manage",label:"সেবা সম্পাদনা",icon:"⚙️"}].map(n=>(
+          <button key={n.key} onClick={()=>{setLmode("login");setLerr("");setLf({contact:"",pass:"",confirm:""});window.scrollTo({top:0,behavior:"smooth"});}}
+            style={{padding:"13px 15px",border:"none",background:"transparent",color:C.m,fontWeight:500,cursor:"pointer",fontSize:14,fontFamily:"inherit",borderBottom:"3px solid transparent",whiteSpace:"nowrap",transition:"color .2s"}}>
+            {n.icon} {n.label}
+          </button>
+        ))}
+      </div>
+      {/* সতর্কতা বার্তা */}
+      <div style={{background:C.gbg,borderBottom:`1px solid ${C.b}`,padding:"7px 20px",textAlign:"center"}}>
+        <span style={{fontSize:12,color:C.g,fontWeight:600}}>🔒 এই সুবিধাগুলো ব্যবহার করতে নিচে লগইন বা নিবন্ধন করুন</span>
+      </div>
+      {/* লগইন ফর্ম */}
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"calc(100vh - 110px)",padding:20}}>
+        <div style={{background:C.w,borderRadius:20,padding:"36px 30px",width:"100%",maxWidth:400,position:"relative",boxShadow:"0 24px 60px rgba(26,77,46,0.18)",border:`2px solid ${C.b}`}}>
+          <div style={{height:5,background:`linear-gradient(90deg,${C.g},${C.gl},${C.goldf})`,borderRadius:"18px 18px 0 0",position:"absolute",top:0,left:0,right:0}}/>
+          <div style={{textAlign:"center",marginBottom:22}}>
+            <div style={{fontSize:40,marginBottom:8}}>🏪</div>
+            <h2 style={{margin:0,fontSize:20,fontWeight:700,color:C.g}}>ডিজিটাল সেবা কেন্দ্র</h2>
+            <p style={{color:C.m,fontSize:13,margin:"4px 0 0"}}>অ্যাকাউন্টে প্রবেশ করুন</p>
+          </div>
+          <div style={{display:"flex",gap:0,marginBottom:18,background:"#f0f0f0",padding:4,borderRadius:10}}>
+            {["login","register"].map(m=>(
+              <button key={m} onClick={()=>{setLmode(m);setLerr("");}}
+                style={{flex:1,padding:"9px 0",borderRadius:8,border:"none",background:lmode===m?C.g:"transparent",color:lmode===m?"#fff":"#666",fontWeight:600,cursor:"pointer",fontSize:14,fontFamily:"inherit",transition:"all .2s"}}>
+                {m==="login"?"লগইন":"নিবন্ধন"}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={handleAuth} style={{display:"flex",flexDirection:"column",gap:11}}>
+            <input type="text" placeholder="জিমেইল বা মোবাইল নম্বর" value={lf.contact} onChange={e=>setLf(f=>({...f,contact:e.target.value}))} required style={inp}/>
+            <PassInput placeholder="পাসওয়ার্ড" value={lf.pass} onChange={e=>setLf(f=>({...f,pass:e.target.value}))} required autoComplete={lmode==="login"?"current-password":"new-password"}/>
+            {lmode==="register"&&<PassInput placeholder="পাসওয়ার্ড নিশ্চিত করুন" value={lf.confirm} onChange={e=>setLf(f=>({...f,confirm:e.target.value}))} required autoComplete="new-password"/>}
+            {lerr&&<p style={{color:"#c0392b",fontSize:13,textAlign:"center",margin:0}}>{lerr}</p>}
+            <button type="submit" disabled={loading} style={{...bs(true),width:"100%",padding:"13px 0",fontSize:15,opacity:loading?0.7:1,marginTop:4}}>
+              {loading?"অপেক্ষা করুন...":lmode==="login"?"লগইন করুন":"অ্যাকাউন্ট তৈরি করুন"}
+            </button>
+          </form>
+          <p style={{textAlign:"center",fontSize:12,color:C.m,marginTop:12}}>বিনামূল্যে অ্যাকাউন্ট তৈরি করুন ✅</p>
+        </div>
+      </div>
+      {/* ফুটার - লগইন পেজ */}
+      <footer style={{background:C.gd,color:"rgba(255,255,255,0.75)",padding:"28px 20px 16px",marginTop:0}}>
+        <div style={{maxWidth:960,margin:"0 auto"}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:24,marginBottom:20}}>
+            <div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                <span style={{fontSize:20}}>🏪</span>
+                <span style={{color:"#fff",fontWeight:700,fontSize:14}}>ডিজিটাল সেবা কেন্দ্র</span>
+              </div>
+              <p style={{fontSize:12,lineHeight:1.7,color:"rgba(255,255,255,0.5)",margin:0}}>সকল সরকারি ও ডিজিটাল সেবার হিসাব এক জায়গায়।</p>
+            </div>
+            <div>
+              <div style={{color:"#fff",fontWeight:700,fontSize:13,marginBottom:10}}>যোগাযোগ ও সাপোর্ট</div>
+              <div style={{display:"flex",flexDirection:"column",gap:7}}>
+                <a href="https://wa.me/8801888106184" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:7,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <svg viewBox="0 0 24 24" fill="#25D366" width="15" height="15"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  WhatsApp সাপোর্ট
+                </a>
+                <a href="mailto:najimuddin3911@gmail.com" style={{display:"flex",alignItems:"center",gap:7,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span>✉️</span> najimuddin3911@gmail.com
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100094363264961" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:7,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span style={{fontSize:14}}>📘</span> Facebook
+                </a>
+                <a href="https://youtube.com/@webitbangla?si=KLd4vFE8xN317j5p" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:7,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span style={{color:"#FF0000",fontSize:14}}>▶</span> YouTube
+                </a>
+              </div>
+            </div>
+          </div>
+          <div style={{borderTop:"1px solid rgba(255,255,255,0.12)",paddingTop:12,display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+            <p style={{margin:0,fontSize:11,color:"rgba(255,255,255,0.35)"}}>© {new Date().getFullYear()} ডিজিটাল সেবা কেন্দ্র। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p style={{margin:0,fontSize:11,color:"rgba(255,255,255,0.35)"}}>🇧🇩 বাংলাদেশ</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+
+  // পাবলিক পেজ (লগইন ছাড়া)
+  if(!user) return(
+    <div style={{minHeight:"100vh",background:C.bg}}>
+      {/* হেডার */}
+      <div style={{background:C.g,padding:"0 20px",display:"flex",alignItems:"center",justifyContent:"space-between",height:58,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 14px rgba(0,0,0,0.18)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{fontSize:22}}>🏪</span>
+          <div>
+            <div style={{color:"#fff",fontWeight:700,fontSize:16,lineHeight:1.2}}>ডিজিটাল সেবা কেন্দ্র</div>
+            <div style={{color:"rgba(255,255,255,0.55)",fontSize:10}}>সকল সরকারি ও ডিজিটাল সেবা</div>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:8}}>
+          <button onClick={()=>openAuth("login")} style={{padding:"7px 16px",border:"1.5px solid rgba(255,255,255,0.45)",borderRadius:8,background:"transparent",color:"#fff",fontWeight:600,cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>লগইন</button>
+          <button onClick={()=>openAuth("register")} style={{padding:"7px 16px",border:"none",borderRadius:8,background:C.goldf,color:C.gd,fontWeight:700,cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>নিবন্ধন</button>
+        </div>
+      </div>
+
+      {/* নেভবার পাবলিক পেজে */}
+      <div style={{background:C.w,borderBottom:`2px solid ${C.b}`,display:"flex",padding:"0 12px",overflowX:"auto",boxShadow:"0 1px 6px rgba(0,0,0,0.05)"}}>
+        {[{key:"dashboard",label:"ড্যাশবোর্ড",icon:"📊"},{key:"services",label:"সেবা যোগ",icon:"➕"},{key:"report",label:"রিপোর্ট",icon:"📋"},{key:"manage",label:"সেবা সম্পাদনা",icon:"⚙️"}].map(n=>(
+          <button key={n.key} onClick={()=>openAuth("login")}
+            style={{padding:"13px 15px",border:"none",background:"transparent",color:C.m,fontWeight:500,cursor:"pointer",fontSize:14,fontFamily:"inherit",borderBottom:"3px solid transparent",whiteSpace:"nowrap",transition:"color .2s",display:"flex",alignItems:"center",gap:5}}>
+            {n.icon} {n.label}
+          </button>
+        ))}
+      </div>
+
+      {/* হিরো */}
+      <div style={{background:`linear-gradient(135deg,${C.g} 0%,${C.gl} 100%)`,padding:"44px 20px 56px",textAlign:"center",color:"#fff"}}>
+        <div style={{fontSize:50,marginBottom:10}}>🏪</div>
+        <h1 style={{fontSize:26,fontWeight:700,margin:"0 0 8px"}}>ডিজিটাল সেবা কেন্দ্র</h1>
+        <p style={{opacity:0.82,fontSize:14,margin:"0 0 28px",maxWidth:420,marginLeft:"auto",marginRight:"auto"}}>সকল সরকারি ও ডিজিটাল সেবার হিসাব এক জায়গায় — বিনামূল্যে, সারাজীবন</p>
+        <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>
+          <button onClick={()=>openAuth("login")} style={{padding:"13px 30px",background:"#fff",color:C.g,border:"none",borderRadius:10,fontWeight:700,fontSize:15,cursor:"pointer",fontFamily:"inherit",boxShadow:"0 4px 16px rgba(0,0,0,0.14)"}}>🔑 লগইন করুন</button>
+          <button onClick={()=>openAuth("register")} style={{padding:"13px 30px",background:C.goldf,color:C.gd,border:"none",borderRadius:10,fontWeight:700,fontSize:15,cursor:"pointer",fontFamily:"inherit",boxShadow:"0 4px 16px rgba(0,0,0,0.14)"}}>✨ বিনামূল্যে নিবন্ধন</button>
+        </div>
+      </div>
+
+      <div style={{maxWidth:960,margin:"0 auto",padding:"28px 16px"}}>
+        {/* ইসলামিক সেকশন - ফিচারের উপরে */}
+        <IslamicSection/>
+        {/* ফিচার সেকশন */}
+        <FeaturesSection/>
+      </div>
+      {showAuthModal&&!user&&null}
+
+      {/* ফুটার - পাবলিক পেজ */}
+      <footer style={{background:C.gd,color:"rgba(255,255,255,0.75)",marginTop:48,padding:"36px 20px 20px"}}>
+        <div style={{maxWidth:960,margin:"0 auto"}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:28,marginBottom:28}}>
+            {/* ব্র্যান্ড */}
+            <div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                <span style={{fontSize:24}}>🏪</span>
+                <span style={{color:"#fff",fontWeight:700,fontSize:16}}>ডিজিটাল সেবা কেন্দ্র</span>
+              </div>
+              <p style={{fontSize:12,lineHeight:1.7,color:"rgba(255,255,255,0.55)",margin:0}}>সকল সরকারি ও ডিজিটাল সেবার হিসাব এক জায়গায়। বিনামূল্যে, নিরাপদ ও সহজে।</p>
+            </div>
+            {/* যোগাযোগ */}
+            <div>
+              <div style={{color:"#fff",fontWeight:700,fontSize:13,marginBottom:12}}>যোগাযোগ ও সাপোর্ট</div>
+              <div style={{display:"flex",flexDirection:"column",gap:9}}>
+                <a href="https://wa.me/8801888106184" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <svg viewBox="0 0 24 24" fill="#25D366" width="16" height="16"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  WhatsApp সাপোর্ট
+                </a>
+                <a href="mailto:najimuddin3911@gmail.com" style={{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span>✉️</span> najimuddin3911@gmail.com
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100094363264961" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span style={{fontSize:15}}>📘</span> Facebook পেজ
+                </a>
+                <a href="https://youtube.com/@webitbangla?si=KLd4vFE8xN317j5p" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"rgba(255,255,255,0.65)",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.65)"}>
+                  <span style={{color:"#FF0000",fontSize:15}}>▶</span> YouTube চ্যানেল
+                </a>
+              </div>
+            </div>
+          </div>
+          {/* নিচের বার */}
+          <div style={{borderTop:"1px solid rgba(255,255,255,0.12)",paddingTop:16,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+            <p style={{margin:0,fontSize:11,color:"rgba(255,255,255,0.35)"}}>© {new Date().getFullYear()} ডিজিটাল সেবা কেন্দ্র। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p style={{margin:0,fontSize:11,color:"rgba(255,255,255,0.35)"}}>সকল সরকারি ও ডিজিটাল সেবা এক জায়গায় 🇧🇩</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+
+  // লগইন করা ড্যাশবোর্ড
+  return(
+    <div style={{minHeight:"100vh",background:C.bg}}>
+      {/* হেডার */}
+      <div style={{background:C.g,padding:"0 20px",display:"flex",alignItems:"center",justifyContent:"space-between",height:58,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 14px rgba(0,0,0,0.18)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{fontSize:22}}>🏪</span>
+          <div>
+            <div style={{color:"#fff",fontWeight:700,fontSize:16,lineHeight:1.2}}>ডিজিটাল সেবা কেন্দ্র</div>
+          </div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{color:"rgba(255,255,255,0.65)",fontSize:12,maxWidth:140,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>👤 {user.contact}</span>
+          <button onClick={handleLogout} style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.3)",color:"#fff",borderRadius:7,padding:"5px 12px",cursor:"pointer",fontSize:12,fontFamily:"inherit"}}>লগআউট</button>
+        </div>
+      </div>
+
+      {/* নেভ */}
+      <div style={{background:C.w,borderBottom:`2px solid ${C.b}`,display:"flex",padding:"0 12px",overflowX:"auto",boxShadow:"0 1px 6px rgba(0,0,0,0.05)"}}>
+        {navItems.map(n=>(
+          <button key={n.key} className="nav-tab" onClick={()=>setTab(n.key)}
+            style={{padding:"13px 15px",border:"none",background:tab===n.key?C.gbg:"transparent",color:tab===n.key?C.g:C.m,fontWeight:tab===n.key?700:500,cursor:"pointer",fontSize:14,fontFamily:"inherit",borderBottom:tab===n.key?`3px solid ${C.g}`:"3px solid transparent",whiteSpace:"nowrap",transition:"all .2s"}}>
+            {n.icon} {n.label}
+          </button>
+        ))}
+      </div>
+
+      {loading&&<div style={{textAlign:"center",padding:"48px",color:C.m,fontSize:15}}>ডেটা লোড হচ্ছে... ⏳</div>}
+
+      {!loading&&<div style={{maxWidth:960,margin:"0 auto",padding:"22px 16px"}}>
+
+        {/* ড্যাশবোর্ড */}
+        {tab==="dashboard"&&(
+          <div className="fade-in">
+            {/* স্ট্যাট কার্ড */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginBottom:22}}>
+              {[
+                {label:"আজকের আয়",value:`৳${bn(todayTotal)}`,sub:`${bn(todayTxs.length)} টি এন্ট্রি`,accent:true},
+                {label:"মাসিক আয়",value:`৳${bn(monthTotal)}`,sub:getMonthKey(getTodayKey()),accent:false},
+                {label:"বার্ষিক আয়",value:`৳${bn(yearTotal)}`,sub:getYearKey(getTodayKey())+" সাল",accent:false},
+              ].map((s,i)=>(
+                <div key={i} className="card-hover" style={{background:s.accent?C.g:C.w,border:`2px solid ${s.accent?C.gd:C.b}`,borderRadius:13,padding:"18px",transition:"all .2s",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                  <p style={{margin:"0 0 5px",fontSize:11,color:s.accent?"rgba(255,255,255,0.65)":C.m,fontWeight:600,textTransform:"uppercase",letterSpacing:0.5}}>{s.label}</p>
+                  <p style={{margin:"0 0 3px",fontSize:24,fontWeight:700,color:s.accent?"#fff":C.g}}>{s.value}</p>
+                  <p style={{margin:0,fontSize:11,color:s.accent?"rgba(255,255,255,0.45)":C.b}}>{s.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* আজকের এন্ট্রি */}
+            <h3 style={{margin:"0 0 11px",fontSize:16,fontWeight:700,color:C.t}}>আজকের এন্ট্রি</h3>
+            {todayTxs.length===0
+              ?<div style={{background:C.w,border:`2px dashed ${C.b}`,borderRadius:12,padding:"34px",textAlign:"center",color:C.m}}>আজ কোনো সেবা যোগ করা হয়নি</div>
+              :<div style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                <table style={{width:"100%",borderCollapse:"collapse"}}>
+                  <thead><tr>{["সময়","সেবার নাম","সংখ্যা","মূল্য","মোট"].map(h=><TH key={h} c={h}/>)}</tr></thead>
+                  <tbody>{todayTxs.map((tx,i)=>(
+                    <tr key={tx.id}>
+                      <TD c={new Date(tx.id).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"})} i={i}/>
+                      <TD c={tx.serviceName} i={i}/><TD c={bn(tx.qty)} i={i}/><TD c={`৳${bn(tx.price)}`} i={i}/>
+                      <TD c={`৳${bn(tx.total)}`} i={i} bold/>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            }
+            {todayTxs.length>0&&<button onClick={()=>printInvoice("day",getTodayKey())} style={{...bs(true),marginTop:13}}>🖨️ আজকের ইনভয়েস প্রিন্ট করুন</button>}
+
+            {/* আজকের খরচ সারসংক্ষেপ */}
+            <div style={{marginTop:24,marginBottom:4}}>
+              <h3 style={{margin:"0 0 12px",fontSize:16,fontWeight:700,color:C.t,display:"flex",alignItems:"center",gap:8}}>
+                <span>💸</span> আজকের খরচ
+                <span onClick={()=>setTab("report")} style={{fontSize:12,fontWeight:500,color:C.g,cursor:"pointer",marginLeft:"auto",textDecoration:"underline"}}>সব দেখুন →</span>
+              </h3>
+              {(()=>{
+                const todayExp=getExpFiltered("day",getTodayKey());
+                const todayExpTotal=todayExp.reduce((s,e)=>s+e.amount,0);
+                const todayIncome=todayTotal;
+                const net=todayIncome-todayExpTotal;
+                return(
+                  <>
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,marginBottom:14}}>
+                      {[
+                        {label:"আজকের খরচ",value:`৳${bn(todayExpTotal)}`,sub:`${todayExp.length} টি এন্ট্রি`,color:"#c0392b",bg:"#fff5f5",border:"#fcc"},
+                        {label:"আজকের নিট আয়",value:`৳${bn(net<0?0:net)}`,sub:net<0?"ঘাটতি আছে":"আয় - খরচ",color:net<0?"#c0392b":C.g,bg:net<0?"#fff5f5":C.gbg,border:net<0?"#fcc":C.b},
+                        {label:"মাসিক খরচ",value:`৳${bn(getExpFiltered("month",getMonthKey(getTodayKey())).reduce((s,e)=>s+e.amount,0))}`,sub:getMonthKey(getTodayKey()),color:"#e67e22",bg:"#fffaf0",border:"#f0d8a8"},
+                      ].map((s,i)=>(
+                        <div key={i} className="card-hover" style={{background:s.bg,border:`1.5px solid ${s.border}`,borderRadius:13,padding:"15px",transition:"all .2s",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                          <p style={{margin:"0 0 4px",fontSize:11,color:"#888",fontWeight:600,textTransform:"uppercase",letterSpacing:0.5}}>{s.label}</p>
+                          <p style={{margin:"0 0 2px",fontSize:20,fontWeight:700,color:s.color}}>{s.value}</p>
+                          <p style={{margin:0,fontSize:11,color:"#bbb"}}>{s.sub}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {todayExp.length>0&&(
+                      <>
+                        <div style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.04)",marginBottom:12}}>
+                          <table style={{width:"100%",borderCollapse:"collapse"}}>
+                            <thead><tr>{["সময়","কী খরচ হয়েছে","ক্যাটাগরি","পরিমাণ"].map(h=><TH key={h} c={h}/>)}</tr></thead>
+                            <tbody>{todayExp.map((ex,i)=>(
+                              <tr key={ex.id}>
+                                <TD c={new Date(ex.id).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"})} i={i}/>
+                                <TD c={ex.desc} i={i}/>
+                                <TD c={ex.category||"সাধারণ"} i={i}/>
+                                <TD c={`৳${bn(ex.amount)}`} i={i} bold/>
+                              </tr>
+                            ))}</tbody>
+                          </table>
+                        </div>
+                        <button onClick={()=>printExpenseInvoice("day",getTodayKey())} style={{...bs(false),fontSize:13,padding:"8px 16px"}}>🖨️ আজকের খরচের ইনভয়েস প্রিন্ট</button>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+
+            <IslamicSection/>
+          </div>
+        )}
+
+        {/* সেবা যোগ */}
+        {tab==="services"&&(
+          <div className="fade-in">
+            <h2 style={{margin:"0 0 6px",fontSize:20,fontWeight:700,color:C.g}}>➕ সেবা যোগ করুন</h2>
+            <p style={{color:C.m,fontSize:13,margin:"0 0 18px"}}>যেকোনো সেবার বাটনে ক্লিক করুন, দাম/পরিমাণ ঠিক করে যোগ করুন।</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(205px,1fr))",gap:11,marginBottom:28}}>
+              {services.map(svc=>(
+                <button key={svc.id} className="svc-btn" onClick={()=>openAdd(svc)}
+                  style={{background:C.w,border:`1.5px solid ${C.b}`,borderRadius:12,padding:"15px 13px",cursor:"pointer",textAlign:"left",fontFamily:"inherit",transition:"all .2s",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                  <div style={{fontSize:13,fontWeight:600,color:C.t,marginBottom:5,lineHeight:1.4}}>{svc.name}</div>
+                  <div style={{fontSize:19,fontWeight:700,color:C.g}}>৳{bn(svc.price)}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* নতুন খরচ যোগ ফর্ম */}
+            <div style={{background:C.w,border:`2px solid ${C.b}`,borderRadius:16,padding:"18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+                <span style={{fontSize:16}}>💸</span>
+                <h3 style={{margin:0,fontSize:16,fontWeight:700,color:C.g}}>নতুন খরচ যোগ করুন</h3>
+              </div>
+              <div style={{background:C.gbg,border:`2px dashed ${C.g}`,borderRadius:12,padding:"14px"}}>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:8}}>
+                  <div>
+                    <label style={{display:"block",fontSize:11,color:C.m,marginBottom:3,fontWeight:600}}>পরিমাণ (৳) *</label>
+                    <input type="number" placeholder="যেমন: ৫০০" value={expForm.amount} onChange={e=>setExpForm(f=>({...f,amount:e.target.value}))} style={{width:"100%",padding:"9px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit",background:"#fafcfa"}}/>
+                  </div>
+                  <div>
+                    <label style={{display:"block",fontSize:11,color:C.m,marginBottom:3,fontWeight:600}}>কী কিনলেন / কোথায় খরচ *</label>
+                    <input type="text" placeholder="যেমন: ইন্টারনেট বিল" value={expForm.desc} onChange={e=>setExpForm(f=>({...f,desc:e.target.value}))} style={{width:"100%",padding:"9px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit",background:"#fafcfa"}}/>
+                  </div>
+                  <div>
+                    <label style={{display:"block",fontSize:11,color:C.m,marginBottom:3,fontWeight:600}}>ক্যাটাগরি</label>
+                    <select value={expForm.category} onChange={e=>setExpForm(f=>({...f,category:e.target.value}))} style={{width:"100%",padding:"9px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit",background:"#fafcfa"}}>
+                      <option value="">সাধারণ</option>
+                      <option value="অফিস খরচ">অফিস খরচ</option>
+                      <option value="যানবাহন">যানবাহন</option>
+                      <option value="খাদ্য">খাদ্য</option>
+                      <option value="ইন্টারনেট/ফোন">ইন্টারনেট/ফোন</option>
+                      <option value="বিদ্যুৎ/পানি">বিদ্যুৎ/পানি</option>
+                      <option value="বেতন">বেতন</option>
+                      <option value="অন্যান্য">অন্যান্য</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{display:"block",fontSize:11,color:C.m,marginBottom:3,fontWeight:600}}>তারিখ</label>
+                    <input type="date" value={expForm.date} onChange={e=>setExpForm(f=>({...f,date:e.target.value}))} style={{width:"100%",padding:"9px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit",background:"#fafcfa"}}/>
+                  </div>
+                </div>
+                <button onClick={addExpense} style={{...bs(true),marginTop:12,padding:"10px 22px"}}>✅ খরচ যোগ করুন</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* হিসাব ও রিপোর্ট - আয় ও খরচ একসাথে */}
+        {tab==="report"&&(
+          <div className="fade-in">
+            <h2 style={{margin:"0 0 4px",fontSize:20,fontWeight:700,color:C.g}}>📋 হিসাব ও রিপোর্ট</h2>
+            <p style={{color:C.m,fontSize:13,margin:"0 0 20px"}}>আয় ও খরচের সম্পূর্ণ হিসাব একসাথে দেখুন।</p>
+
+            {/* নিট সারাংশ কার্ড */}
+            {(()=>{
+              const net=rTotal-expTotal;
+              return(
+                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,marginBottom:22}}>
+                  {[
+                    {label:"মোট আয়",value:`৳${bn(rTotal)}`,color:C.g,bg:C.gbg,border:C.b},
+                    {label:"মোট খরচ",value:`৳${bn(expTotal)}`,color:"#c0392b",bg:"#fff5f5",border:"#fcc"},
+                    {label:"নিট আয়",value:`৳${bn(net<0?0:net)}`,color:net<0?"#c0392b":C.g,bg:net<0?"#fff5f5":C.gbg,border:net<0?"#fcc":C.b},
+                  ].map((s,i)=>(
+                    <div key={i} style={{background:s.bg,border:`1.5px solid ${s.border}`,borderRadius:12,padding:"14px 16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                      <p style={{margin:"0 0 4px",fontSize:11,color:"#888",fontWeight:600,textTransform:"uppercase",letterSpacing:0.5}}>{s.label}</p>
+                      <p style={{margin:0,fontSize:20,fontWeight:700,color:s.color}}>{s.value}</p>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+
+            {/* ═══ আয়ের রিপোর্ট সেকশন ═══ */}
+            <div style={{background:C.w,border:`2px solid ${C.b}`,borderRadius:16,padding:"18px",marginBottom:24,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+                <span style={{fontSize:16}}>💰</span>
+                <h3 style={{margin:0,fontSize:16,fontWeight:700,color:C.g}}>আয়ের রিপোর্ট</h3>
+              </div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
+                {[["day","দৈনিক"],["week","সাপ্তাহিক"],["month","মাসিক"],["year","বার্ষিক"]].map(([k,l])=>(
+                  <button key={k} onClick={()=>setRPeriod(k)} style={{...bs(rPeriod===k),borderRadius:20,padding:"7px 16px",fontSize:13}}>{l}</button>
+                ))}
+              </div>
+              <div style={{marginBottom:14}}>
+                <input type="date" value={rDate} onChange={e=>setRDate(e.target.value)} style={{padding:"8px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit"}}/>
+              </div>
+              {rGr.length===0
+                ?<div style={{background:C.gbg,border:`2px dashed ${C.b}`,borderRadius:10,padding:"28px",textAlign:"center",color:C.m,fontSize:13}}>এই সময়ের জন্য কোনো আয় নেই</div>
+                :<>
+                  <div style={{border:`1.5px solid ${C.b}`,borderRadius:10,overflow:"hidden",marginBottom:12}}>
+                    <table style={{width:"100%",borderCollapse:"collapse"}}>
+                      <thead><tr>{["ক্রমিক","তারিখ","সেবার নাম","সংখ্যা","একক মূল্য","মোট"].map(h=><TH key={h} c={h}/>)}</tr></thead>
+                      <tbody>
+                        {rTxs.map((tx,i)=>(
+                          <tr key={tx.id||i}>
+                            <TD c={bn(i+1)} i={i}/>
+                            <TD c={formatDate(tx.date)} i={i}/>
+                            <TD c={tx.serviceName} i={i}/>
+                            <TD c={bn(tx.qty)} i={i}/>
+                            <TD c={`৳${bn(tx.price)}`} i={i}/>
+                            <TD c={`৳${bn(tx.total)}`} i={i} bold/>
+                          </tr>
+                        ))}
+                        <tr style={{borderTop:`2px solid ${C.g}`}}>
+                          <td colSpan={5} style={{padding:"11px 14px",fontWeight:700,fontSize:13,background:C.gbg,color:C.g}}>মোট আয়</td>
+                          <td style={{padding:"11px 14px",fontWeight:700,fontSize:15,background:C.gbg,color:C.g}}>৳{bn(rTotal)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <button onClick={()=>printInvoice(rPeriod,rKey)} style={{...bs(true),fontSize:13,padding:"9px 18px"}}>🖨️ আয়ের ইনভয়েস প্রিন্ট / PDF করুন</button>
+                </>
+              }
+            </div>
+
+            {/* ═══ খরচের হিসাব সেকশন ═══ */}
+            <div style={{background:C.w,border:`2px solid ${C.b}`,borderRadius:16,padding:"18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+                <span style={{fontSize:16}}>💸</span>
+                <h3 style={{margin:0,fontSize:16,fontWeight:700,color:C.g}}>খরচের হিসাব</h3>
+                <span onClick={()=>setTab("services")} style={{fontSize:12,fontWeight:500,color:C.g,cursor:"pointer",marginLeft:"auto",textDecoration:"underline"}}>➕ নতুন খরচ যোগ করুন →</span>
+              </div>
+
+              {/* ফিল্টার */}
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
+                {[["day","দৈনিক"],["week","সাপ্তাহিক"],["month","মাসিক"],["year","বার্ষিক"]].map(([k,l])=>(
+                  <button key={k} onClick={()=>setExpPeriod(k)} style={{...bs(expPeriod===k),borderRadius:20,padding:"7px 16px",fontSize:13}}>{l}</button>
+                ))}
+              </div>
+              <div style={{marginBottom:14}}>
+                <input type="date" value={expDate} onChange={e=>setExpDate(e.target.value)} style={{padding:"8px 12px",border:`1.5px solid ${C.b}`,borderRadius:9,fontSize:13,fontFamily:"inherit"}}/>
+              </div>
+
+              {/* সারসংক্ষেপ */}
+              <div style={{background:"#c0392b",borderRadius:11,padding:"14px 18px",marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <span style={{color:"rgba(255,255,255,0.8)",fontSize:13,fontWeight:600}}>মোট খরচ ({["দৈনিক","সাপ্তাহিক","মাসিক","বার্ষিক"][["day","week","month","year"].indexOf(expPeriod)]})</span>
+                <span style={{color:"#fff",fontSize:22,fontWeight:700}}>৳{bn(expTotal)}</span>
+              </div>
+
+              {filteredExp.length===0
+                ?<div style={{background:"#fff5f5",border:`2px dashed #fcc`,borderRadius:10,padding:"28px",textAlign:"center",color:"#c0392b",fontSize:13}}>এই সময়ের জন্য কোনো খরচ নেই</div>
+                :<>
+                  <div style={{border:`1.5px solid ${C.b}`,borderRadius:10,overflow:"hidden",marginBottom:12}}>
+                    <table style={{width:"100%",borderCollapse:"collapse"}}>
+                      <thead><tr>{["তারিখ","কী খরচ হয়েছে","ক্যাটাগরি","পরিমাণ",""].map(h=><TH key={h} c={h}/>)}</tr></thead>
+                      <tbody>{[...filteredExp].reverse().map((ex,i)=>(
+                        <tr key={ex.id}>
+                          <TD c={formatDate(ex.date)} i={i}/>
+                          <TD c={ex.desc} i={i}/>
+                          <TD c={ex.category||"সাধারণ"} i={i}/>
+                          <TD c={`৳${bn(ex.amount)}`} i={i} bold/>
+                          <td style={{padding:"8px 10px",background:i%2===0?C.w:"#f5fbf7"}}>
+                            <button onClick={()=>deleteExpense(ex.id)} style={{background:"#fff5f5",border:"1px solid #e74c3c",color:"#e74c3c",borderRadius:6,padding:"4px 8px",cursor:"pointer",fontSize:11}}>🗑️</button>
+                          </td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                  <button onClick={()=>printExpenseInvoice(expPeriod,expKey)} style={{...bs(true),fontSize:13,padding:"9px 18px"}}>🖨️ খরচের ইনভয়েস প্রিন্ট / PDF করুন</button>
+                </>
+              }
+            </div>
+          </div>
+        )}
+
+        {/* সেবা সম্পাদনা */}
+        {tab==="manage"&&<div className="fade-in"><ManageTab services={services} setServices={setServices} showToast={showToast} bs={bs}/></div>}
+
+      </div>}
+
+      {/* সেবা যোগ মডাল */}
+      {editSvc&&(
+        <div className="modal-overlay">
+          <div style={{background:C.w,borderRadius:18,padding:"28px 24px",width:"100%",maxWidth:380,border:`2px solid ${C.b}`,boxShadow:"0 24px 60px rgba(0,0,0,0.18)"}}>
+            <h3 style={{margin:"0 0 18px",fontSize:17,fontWeight:700,color:C.g}}>সেবা যোগ করুন</h3>
+            {[{label:"সেবার নাম",type:"text",val:eName,set:setEName},{label:"মূল্য (৳)",type:"number",val:ePrice,set:setEPrice},{label:"সংখ্যা",type:"number",val:eQty,set:setEQty,min:1}].map(f=>(
+              <div key={f.label} style={{marginBottom:12}}>
+                <label style={{display:"block",fontSize:13,color:C.m,marginBottom:4,fontWeight:600}}>{f.label}</label>
+                <input type={f.type} value={f.val} min={f.min} onChange={e=>f.set(e.target.value)} style={inp}/>
+              </div>
+            ))}
+            <div style={{background:C.gbg,border:`1.5px solid ${C.b}`,borderRadius:10,padding:"10px 14px",marginBottom:18,textAlign:"center"}}>
+              <span style={{fontSize:14,color:C.m}}>মোট: </span>
+              <span style={{fontSize:22,fontWeight:700,color:C.g}}>৳{bn((parseFloat(ePrice)||0)*(parseInt(eQty)||1))}</span>
+            </div>
+            <div style={{display:"flex",gap:10}}>
+              <button onClick={()=>setEditSvc(null)} style={{...bs(false),flex:1}}>বাতিল</button>
+              <button onClick={confirmAdd} style={{...bs(true),flex:1}}>✅ যোগ করুন</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* টোস্ট */}
+      {toast&&(
+        <div style={{position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",background:C.g,color:"#fff",padding:"12px 24px",borderRadius:30,fontSize:14,fontWeight:600,zIndex:400,boxShadow:"0 4px 20px rgba(26,77,46,0.38)",whiteSpace:"nowrap"}}>
+          {toast}
+        </div>
+      )}
+
+      {/* ফুটার - লগইন ড্যাশবোর্ড */}
+      <footer style={{background:C.gd,color:"rgba(255,255,255,0.6)",padding:"22px 20px",marginTop:32}}>
+        <div style={{maxWidth:960,margin:"0 auto"}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:20,marginBottom:16}}>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <span style={{fontSize:20}}>🏪</span>
+              <div>
+                <div style={{color:"#fff",fontWeight:700,fontSize:14,lineHeight:1.2}}>ডিজিটাল সেবা কেন্দ্র</div>
+                <div style={{fontSize:11,color:"rgba(255,255,255,0.4)"}}>সকল সরকারি ও ডিজিটাল সেবা</div>
+              </div>
+            </div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"8px 20px",alignItems:"center"}}>
+              <a href="https://wa.me/8801888106184" target="_blank" rel="noopener" style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"rgba(255,255,255,0.55)",textDecoration:"none"}}
+                onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.55)"}>
+                <svg viewBox="0 0 24 24" fill="#25D366" width="13" height="13"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+              </a>
+              <a href="mailto:najimuddin3911@gmail.com" style={{fontSize:11,color:"rgba(255,255,255,0.55)",textDecoration:"none"}}
+                onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.55)"}>
+                ✉️ Email
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=100094363264961" target="_blank" rel="noopener" style={{fontSize:11,color:"rgba(255,255,255,0.55)",textDecoration:"none"}}
+                onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.55)"}>
+                📘 Facebook
+              </a>
+              <a href="https://youtube.com/@webitbangla?si=KLd4vFE8xN317j5p" target="_blank" rel="noopener" style={{fontSize:11,color:"rgba(255,255,255,0.55)",textDecoration:"none"}}
+                onMouseEnter={e=>e.currentTarget.style.color="#fff"} onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,0.55)"}>
+                <span style={{color:"#FF0000"}}>▶</span> YouTube
+              </a>
+            </div>
+          </div>
+          <div style={{borderTop:"1px solid rgba(255,255,255,0.1)",paddingTop:10}}>
+            <p style={{margin:0,fontSize:11,color:"rgba(255,255,255,0.3)"}}>© {new Date().getFullYear()} সর্বস্বত্ব সংরক্ষিত 🇧🇩</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
